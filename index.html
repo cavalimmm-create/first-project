@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F7F7">
+  <title>Трекер привычек — Практикум</title>
+  <meta name="description" content="Стильный трекер привычек: добавляйте привычки, отмечайте прогресс и сохраняйте его в браузере.">
+
+  <link rel="preconnect" href="https://yastatic.net" crossorigin>
+  <style>
+    /* YS Text — фирменный шрифт Яндекс Практикума */
+    @font-face {
+      font-family: 'YS Text';
+      src: url('https://yastatic.net/s3/home/fonts/ys/4/text-regular.woff2') format('woff2'),
+           url('https://yastatic.net/s3/home/fonts/ys/4/text-regular.woff') format('woff');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'YS Text';
+      src: url('https://yastatic.net/s3/home/fonts/ys/4/text-medium.woff2') format('woff2'),
+           url('https://yastatic.net/s3/home/fonts/ys/4/text-medium.woff') format('woff');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'YS Text';
+      src: url('https://yastatic.net/s3/home/fonts/ys/4/text-bold.woff2') format('woff2'),
+           url('https://yastatic.net/s3/home/fonts/ys/4/text-bold.woff') format('woff');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #1E1E1E;
+      --ink-85: rgba(30, 30, 30, 0.85);
+      --ink-55: rgba(30, 30, 30, 0.55);
+      --ink-40: rgba(30, 30, 30, 0.4);
+      --bg: #F7F7F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F0F0F0;
+      --line: #E0E0E0;
+      --blue: #3870F2;
+      --blue-dark: #2C5BD8;
+      --blue-soft: #EAF0FE;
+      --lime: #82D55E;
+      --yellow: #FBBC04;
+      --red: #FC3F1D;
+      --red-soft: #FEF1EB;
+      --shadow: 0 8px 24px rgba(30, 30, 30, 0.05);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'YS Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(30, 30, 30, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: -12px -12px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 19px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--line);
+      margin: 0 4px;
+    }
+
+    .brand-section {
+      font-size: 16px;
+      color: var(--ink-55);
+    }
+
+    .topbar-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-85);
+    }
+
+    .topbar-tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      flex-shrink: 0;
+    }
+
+    /* Layout */
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 52px 24px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transform: rotate(-2deg);
+      margin-bottom: 20px;
+    }
+
+    .hero-chip svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 6.5vw, 76px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .marker {
+      background: linear-gradient(transparent 62%, rgba(251, 188, 4, 0.75) 62%);
+      padding: 0 4px;
+      margin: 0 -4px;
+    }
+
+    .subtitle {
+      margin: 20px 0 0;
+      max-width: 620px;
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--ink-55);
+    }
+
+    .date-pill {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px 20px;
+      min-width: 220px;
+      box-shadow: var(--shadow);
+      margin-bottom: 6px;
+    }
+
+    .date-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-55);
+      margin-bottom: 6px;
+    }
+
+    .date-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-transform: capitalize;
+    }
+
+    .date-sticker {
+      position: absolute;
+      top: -16px;
+      right: 14px;
+      padding: 5px 12px;
+      background: var(--lime);
+      color: #1B2B12;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      transform: rotate(6deg);
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(30, 30, 30, 0.08);
+    }
+
+    /* Overview */
+    .overview {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: center;
+      overflow: visible;
+    }
+
+    .overview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .overview-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .overview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: var(--lime);
+      color: #1B2B12;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transform: rotate(-3deg);
+      box-shadow: 0 3px 8px rgba(30, 30, 30, 0.08);
+    }
+
+    .overview-badge svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-alt);
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6E9BFF 0%, var(--blue) 100%);
+      border-radius: 30px;
+      transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 0;
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, transparent 100%);
+      border-radius: inherit;
+    }
+
+    .overview-meta {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .progress-text {
+      font-size: 16px;
+      color: var(--ink-55);
+      margin: 0;
+    }
+
+    .progress-text strong {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .motivation {
+      font-size: 15px;
+      color: var(--ink-85);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .motivation::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      flex-shrink: 0;
+    }
+
+    /* Ring */
+    .ring-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--surface-alt);
+      stroke-width: 12;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 339.292;
+      stroke-dashoffset: 339.292;
+      transition: stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-percent {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .ring-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-55);
+      margin-top: 4px;
+    }
+
+    /* Weekly chart */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px 32px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .chart-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-55);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-55);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--blue);
+    }
+
+    .legend-dot.lime {
+      background: var(--lime);
+    }
+
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      height: 168px;
+      align-items: end;
+      position: relative;
+      padding-top: 14px;
+    }
+
+    .chart-bars::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 14px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .chart-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-bar-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+    }
+
+    .chart-bar {
+      width: min(58px, 78%);
+      min-height: 5px;
+      background: #DFE7FA;
+      border-radius: 8px 8px 2px 2px;
+      transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chart-bar.has-data {
+      background: linear-gradient(180deg, #6E9BFF 0%, var(--blue) 100%);
+    }
+
+    .chart-bar.is-today {
+      background: var(--lime);
+      box-shadow: 0 0 0 3px rgba(130, 213, 94, 0.22);
+    }
+
+    .chart-value {
+      position: absolute;
+      top: -21px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-85);
+    }
+
+    .chart-day {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-55);
+      text-transform: capitalize;
+    }
+
+    .chart-day.is-today {
+      color: #3F7A2A;
+      font-weight: 700;
+    }
+
+    /* Add form */
+    .add-wrap {
+      margin-bottom: 32px;
+    }
+
+    .add-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 8px 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .add-card:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 112, 242, 0.12);
+    }
+
+    .add-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--ink-40);
+      flex-shrink: 0;
+    }
+
+    .habit-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 18px;
+      color: var(--ink);
+      padding: 14px 0;
+    }
+
+    .habit-input::placeholder {
+      color: var(--ink-40);
+    }
+
+    .add-btn {
+      appearance: none;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+
+    .add-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .add-btn:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(56, 112, 242, 0.24);
+    }
+
+    .add-btn:active {
+      transform: translateY(0);
+    }
+
+    .add-hint {
+      margin: 10px 0 0 4px;
+      font-size: 13px;
+      color: var(--ink-55);
+    }
+
+    .add-hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink-85);
+    }
+
+    .add-btn:focus-visible,
+    .habit-toggle:focus-visible,
+    .delete-btn:focus-visible,
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Section head */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .section-count {
+      font-size: 16px;
+      color: var(--ink-55);
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 30px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-55);
+      padding: 9px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .filter-btn.active {
+      background: var(--surface);
+      color: var(--blue);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(30, 30, 30, 0.1);
+    }
+
+    /* Habit list */
+    .habit-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 80px;
+    }
+
+    .habit-item {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+      animation: fadeSlideIn 260ms ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .habit-item:hover {
+      box-shadow: 0 0 0 2px var(--surface-alt);
+      border-color: #C4C4C4;
+    }
+
+    .habit-item.completed {
+      background: #F5F5F5;
+      border-color: transparent;
+    }
+
+    .habit-thumb {
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      line-height: 1;
+      transition: background var(--transition), opacity var(--transition);
+    }
+
+    .habit-item.completed .habit-thumb {
+      background: #E8E8E8;
+      opacity: 0.7;
+    }
+
+    .habit-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .habit-item.completed .habit-tag {
+      background: rgba(130, 213, 94, 0.2);
+      color: #3F7A2A;
+    }
+
+    .habit-toggle {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 8px;
+      border: 2px solid #C4C4C4;
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: all var(--transition);
+      margin: 0;
+      padding: 0;
+      color: #fff;
+    }
+
+    .habit-toggle:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .habit-toggle.checked {
+      background: var(--blue);
+      border-color: var(--blue);
+      box-shadow: 0 2px 8px rgba(56, 112, 242, 0.25);
+    }
+
+    .habit-toggle svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 150ms ease-out;
+    }
+
+    .habit-toggle.checked svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .habit-body {
+      flex: 1;
+      min-width: 0;
+      padding-top: 1px;
+    }
+
+    .habit-name {
+      display: block;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-85);
+      word-wrap: break-word;
+      transition: color var(--transition);
+      line-height: 1.35;
+    }
+
+    .habit-item.completed .habit-name {
+      color: var(--ink-40);
+      text-decoration: line-through;
+      text-decoration-color: #B0B0B0;
+    }
+
+    .habit-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .habit-streak {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-55);
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+    }
+
+    .habit-streak svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .habit-streak.active {
+      color: #3F7A2A;
+      background: rgba(130, 213, 94, 0.18);
+    }
+
+    .habit-streak.active svg {
+      color: #5A9E35;
+    }
+
+    .habit-note {
+      font-size: 13px;
+      color: var(--ink-55);
+    }
+
+    .delete-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #9A9A9A;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+      margin: -4px -6px -4px 0;
+    }
+
+    .delete-btn:hover {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .delete-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      position: relative;
+      padding: 48px 24px 42px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.7);
+      border: 2px dashed #D0D0D0;
+      border-radius: 16px;
+      color: var(--ink-55);
+    }
+
+    .empty-state::before {
+      content: 'старт';
+      position: absolute;
+      top: -15px;
+      left: 28px;
+      padding: 5px 13px;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      transform: rotate(-5deg);
+    }
+
+    .empty-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 18px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .empty-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .empty-text {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-55);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .footer-note svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--blue);
+    }
+
+    .footer-count {
+      font-size: 14px;
+      color: var(--ink-55);
+      margin: 0;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 24px;
+      }
+
+      .date-pill {
+        width: fit-content;
+        margin-bottom: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .topbar-tag {
+        display: none;
+      }
+
+      .page {
+        padding: 36px 16px 56px;
+      }
+
+      .subtitle {
+        font-size: 18px;
+      }
+
+      .overview {
+        grid-template-columns: 1fr;
+        padding: 24px;
+        gap: 24px;
+      }
+
+      .ring-wrap {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        order: -1;
+      }
+
+      .ring-wrap svg {
+        width: 120px;
+        height: 120px;
+      }
+
+      .overview-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .chart-card {
+        padding: 22px 20px 18px;
+        border-radius: 18px;
+      }
+
+      .chart-bars {
+        gap: 7px;
+        height: 150px;
+      }
+
+      .chart-bar {
+        width: 100%;
+        border-radius: 6px 6px 2px 2px;
+      }
+
+      .add-card {
+        padding: 8px 8px 8px 16px;
+        gap: 10px;
+      }
+
+      .section-head {
+        align-items: flex-start;
+      }
+
+      .filters {
+        width: 100%;
+      }
+
+      .filter-btn {
+        flex: 1;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-divider,
+      .brand-section {
+        display: none;
+      }
+
+      h1 {
+        font-size: 42px;
+      }
+
+      .subtitle {
+        font-size: 16px;
+      }
+
+      .add-card {
+        flex-wrap: wrap;
+        padding: 14px;
+      }
+
+      .add-icon {
+        display: none;
+      }
+
+      .habit-input {
+        width: 100%;
+        flex-basis: 100%;
+        padding: 6px 0 2px;
+        font-size: 16px;
+      }
+
+      .add-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .habit-item {
+        padding: 16px 14px;
+        gap: 12px;
+      }
+
+      .habit-thumb {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        font-size: 24px;
+        border-radius: 10px;
+      }
+
+      .habit-name {
+        font-size: 16px;
+      }
+
+      .chart-value {
+        font-size: 11px;
+      }
+
+      .chart-day {
+        font-size: 11px;
+      }
+
+      .overview-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">П</span>
+        <span class="brand-name">Практикум</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-section">Трекер привычек</span>
+      </div>
+      <span class="topbar-tag">
+        <span class="topbar-tag-dot" aria-hidden="true"></span>
+        Маленькие шаги каждый день
+      </span>
+    </div>
+  </div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-chip">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Начните с первого шага</span>
+        </div>
+        <h1>Трекер <span class="marker">привычек</span></h1>
+        <p class="subtitle">Отмечайте маленькие победы каждый день. Прогресс накапливается быстро, когда он на виду.</p>
+      </div>
+
+      <div class="date-pill">
+        <span class="date-label">Сегодня</span>
+        <span class="date-value" id="dateValue"></span>
+        <span class="date-sticker">план на день</span>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Сводка прогресса">
+      <div class="overview-left">
+        <div class="overview-top">
+          <h2 class="overview-title">Прогресс дня</h2>
+          <div class="overview-badge" id="progressBadge">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="badgeText">0 из 0 выполнено</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Прогресс выполнения привычек" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="overview-meta">
+          <p class="progress-text" id="progressText"><strong>0%</strong> дня выполнено</p>
+          <p class="motivation" id="motivationText">Добавьте первую привычку, чтобы начать.</p>
+        </div>
+      </div>
+
+      <div class="ring-wrap" aria-hidden="true">
+        <svg width="136" height="136" viewBox="0 0 136 136">
+          <circle class="ring-bg" cx="68" cy="68" r="54"></circle>
+          <circle class="ring-fg" id="ringFg" cx="68" cy="68" r="54"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-percent" id="ringPercent">0%</div>
+          <div class="ring-label">готово</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-card" aria-label="График выполнения за неделю">
+      <div class="chart-head">
+        <div>
+          <h2 class="chart-title">График за неделю</h2>
+          <p class="chart-subtitle">Сколько привычек выполнено в каждый день</p>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" aria-hidden="true"></span> Выполнено</span>
+          <span class="legend-item"><span class="legend-dot lime" aria-hidden="true"></span> Сегодня</span>
+        </div>
+      </div>
+      <div class="chart-bars" id="chartBars" role="img" aria-label="График выполнения привычек за последние 7 дней"></div>
+    </section>
+
+    <div class="add-wrap">
+      <div class="add-card">
+        <svg class="add-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <label class="sr-only" for="habitInput">Новая привычка</label>
+        <input
+          id="habitInput"
+          class="habit-input"
+          type="text"
+          maxlength="80"
+          placeholder="Например: выпить стакан воды"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button class="add-btn" id="addBtn" type="button">
+          <span>Добавить</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <p class="add-hint">Нажмите <kbd>Enter</kbd>, чтобы добавить привычку</p>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Мои привычки</h2>
+        <span class="section-count" id="sectionCount">0 привычек</span>
+      </div>
+      <div class="filters" aria-label="Фильтр привычек">
+        <button type="button" class="filter-btn active" data-filter="all">Все</button>
+        <button type="button" class="filter-btn" data-filter="active">Активные</button>
+        <button type="button" class="filter-btn" data-filter="done">Готовые</button>
+      </div>
+    </div>
+
+    <ul class="habit-list" id="habitList" aria-label="Список привычек" aria-live="polite"></ul>
+
+    <footer class="footer">
+      <p class="footer-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v2.5M12 18.5V21M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M3 12h2.5M18.5 12H21M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+        <span>Прогресс сохраняется в этом браузере автоматически.</span>
+      </p>
+      <p class="footer-count" id="footerCount"></p>
+    </footer>
+  </main>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'habit-tracker-v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // r=54
+
+      const habitInput = document.getElementById('habitInput');
+      const addBtn = document.getElementById('addBtn');
+      const habitList = document.getElementById('habitList');
+      const progressFill = document.getElementById('progressFill');
+      const progressTrack = document.getElementById('progressTrack');
+      const progressText = document.getElementById('progressText');
+      const motivationText = document.getElementById('motivationText');
+      const badgeText = document.getElementById('badgeText');
+      const sectionCount = document.getElementById('sectionCount');
+      const ringFg = document.getElementById('ringFg');
+      const ringPercent = document.getElementById('ringPercent');
+      const dateValue = document.getElementById('dateValue');
+      const footerCount = document.getElementById('footerCount');
+      const chartBars = document.getElementById('chartBars');
+      const liveRegion = document.getElementById('liveRegion');
+      const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+
+      let state = loadState();
+      let currentFilter = 'all';
+
+      function createId() {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function localDateKey(date) {
+        const d = date instanceof Date ? date : new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+      }
+
+      function todayKey() {
+        return localDateKey(new Date());
+      }
+
+      function formatDateLong(date) {
+        try {
+          return new Intl.DateTimeFormat('ru-RU', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          }).format(date);
+        } catch (e) {
+          return localDateKey(date);
+        }
+      }
+
+      function defaultState() {
+        const today = todayKey();
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const yesterday = localDateKey(yesterdayDate);
+
+        return {
+          habits: [
+            {
+              id: createId(),
+              name: 'Выпить стакан воды утром',
+              createdAt: today,
+              completions: { [yesterday]: true }
+            },
+            {
+              id: createId(),
+              name: 'Прогуляться 20 минут',
+              createdAt: today,
+              completions: {}
+            },
+            {
+              id: createId(),
+              name: 'Почитать 10 страниц',
+              createdAt: today,
+              completions: {}
+            }
+          ]
+        };
+      }
+
+      function normalizeState(raw) {
+        if (!raw || !Array.isArray(raw.habits)) {
+          return defaultState();
+        }
+
+        const habits = raw.habits
+          .filter(function (h) { return h && typeof h.name === 'string' && h.name.trim(); })
+          .map(function (h) {
+            const completions = {};
+            if (h.completions && typeof h.completions === 'object') {
+              Object.keys(h.completions).forEach(function (key) {
+                if (/^\d{4}-\d{2}-\d{2}$/.test(key) && h.completions[key]) {
+                  completions[key] = true;
+                }
+              });
+            }
+            return {
+              id: typeof h.id === 'string' ? h.id : createId(),
+              name: String(h.name).trim().slice(0, 80),
+              createdAt: typeof h.createdAt === 'string' ? h.createdAt : todayKey(),
+              completions: completions
+            };
+          });
+
+        return { habits: habits };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return defaultState();
+          }
+          return normalizeState(JSON.parse(raw));
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage may be unavailable (private mode/quota). The app still works in-memory.
+        }
+      }
+
+      function isDoneToday(habit) {
+        return !!(habit.completions && habit.completions[todayKey()]);
+      }
+
+      function getStreak(habit) {
+        const completions = habit.completions || {};
+        let count = 0;
+        let cursor = new Date();
+        let key = localDateKey(cursor);
+
+        if (!completions[key]) {
+          cursor.setDate(cursor.getDate() - 1);
+          key = localDateKey(cursor);
+          if (!completions[key]) {
+            return 0;
+          }
+        }
+
+        while (completions[key]) {
+          count += 1;
+          cursor.setDate(cursor.getDate() - 1);
+          key = localDateKey(cursor);
+        }
+
+        return count;
+      }
+
+      function pluralizeHabits(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' привычка';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' привычки';
+        return n + ' привычек';
+      }
+
+      function pluralizeDays(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' день';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' дня';
+        return n + ' дней';
+      }
+
+      function getMotivation(done, total) {
+        if (total === 0) return 'Добавьте первую привычку, чтобы начать.';
+        if (done === 0) return 'Хорошее время сделать первый шаг.';
+        if (done < total) {
+          const remaining = total - done;
+          if (remaining === 1) return 'Осталась всего одна привычка — вы почти у цели!';
+          return 'Отличный ритм. Осталось совсем немного.';
+        }
+        return 'Все привычки на сегодня выполнены. Так держать!';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function announce(message) {
+        liveRegion.textContent = '';
+        window.setTimeout(function () {
+          liveRegion.textContent = message;
+        }, 20);
+      }
+
+      function getFilteredHabits() {
+        return state.habits.filter(function (habit) {
+          const done = isDoneToday(habit);
+          if (currentFilter === 'active') return !done;
+          if (currentFilter === 'done') return done;
+          return true;
+        });
+      }
+
+      function updateProgress() {
+        const total = state.habits.length;
+        const done = state.habits.filter(isDoneToday).length;
+        const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        progressFill.style.width = percent + '%';
+        progressTrack.setAttribute('aria-valuenow', String(percent));
+        progressText.innerHTML = '<strong>' + percent + '%</strong> дня выполнено';
+        badgeText.textContent = done + ' из ' + total + ' выполнено';
+        motivationText.textContent = getMotivation(done, total);
+        sectionCount.textContent = pluralizeHabits(total);
+        footerCount.textContent = total > 0 ? ('Сегодня выполнено: ' + done + ' из ' + total) : '';
+
+        ringPercent.textContent = percent + '%';
+        const offset = RING_CIRCUMFERENCE * (1 - percent / 100);
+        ringFg.style.strokeDashoffset = String(offset);
+      }
+
+      function habitIcon(name) {
+        const text = String(name).toLowerCase();
+        if (/вод|чай|кофе|пит/.test(text)) return '💧';
+        if (/прогул|гуля|ходьб|бег|спорт|зарядк|трениров/.test(text)) return '🏃';
+        if (/чита|книг|учеб|курс/.test(text)) return '📚';
+        if (/сон|спать|кровать|режим/.test(text)) return '🌙';
+        if (/медита|дыхан|расслаб/.test(text)) return '🧘';
+        if (/экран|телефон|соцсет|интернет/.test(text)) return '📱';
+        if (/еда|питани|овощ|фрукт|прием пищи/.test(text)) return '🥗';
+        if (/деньг|бюджет|сбереж|коп/.test(text)) return '💰';
+        if (/писать|писан|дневник|заметк/.test(text)) return '✍️';
+        return '✨';
+      }
+
+      function renderChart() {
+        const total = state.habits.length;
+        const maxValue = Math.max(total, 1);
+        const today = todayKey();
+        const days = [];
+
+        for (let i = 6; i >= 0; i -= 1) {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          const key = localDateKey(date);
+          const count = state.habits.filter(function (habit) {
+            return habit.completions && habit.completions[key];
+          }).length;
+
+          let label = '';
+          try {
+            label = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(date).replace('.', '');
+          } catch (e) {
+            label = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][date.getDay()];
+          }
+
+          days.push({
+            key: key,
+            label: label,
+            count: count,
+            isToday: key === today,
+            fullLabel: formatDateLong(date)
+          });
+        }
+
+        chartBars.innerHTML = '';
+        let chartDescription = '';
+
+        days.forEach(function (day) {
+          const heightPercent = day.count === 0 ? 3 : Math.max(8, Math.round((day.count / maxValue) * 100));
+          const col = document.createElement('div');
+          col.className = 'chart-col';
+
+          const barWrap = document.createElement('div');
+          barWrap.className = 'chart-bar-wrap';
+
+          const bar = document.createElement('div');
+          bar.className = 'chart-bar' + (day.count > 0 ? ' has-data' : '') + (day.isToday ? ' is-today' : '');
+          bar.style.height = heightPercent + '%';
+          bar.title = day.fullLabel + ': ' + day.count + ' из ' + total;
+
+          const value = document.createElement('span');
+          value.className = 'chart-value';
+          value.textContent = day.count > 0 ? String(day.count) : '';
+          bar.appendChild(value);
+
+          const dayLabel = document.createElement('span');
+          dayLabel.className = 'chart-day' + (day.isToday ? ' is-today' : '');
+          dayLabel.textContent = day.label;
+
+          barWrap.appendChild(bar);
+          col.appendChild(barWrap);
+          col.appendChild(dayLabel);
+          chartBars.appendChild(col);
+
+          chartDescription += day.fullLabel + ': ' + day.count + ' из ' + total + '. ';
+        });
+
+        chartBars.setAttribute('aria-label', 'График выполнения привычек за последние 7 дней. ' + chartDescription);
+      }
+
+      function renderHabits() {
+        const habits = getFilteredHabits();
+        habitList.innerHTML = '';
+
+        if (habits.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+
+          let title = 'Пока нет привычек';
+          let text = 'Добавьте привычку, которую хотите отслеживать каждый день.';
+          if (state.habits.length > 0 && currentFilter === 'active') {
+            title = 'Все привычки выполнены';
+            text = 'На сегодня всё готово. Можно отдохнуть или добавить новую цель.';
+          } else if (state.habits.length > 0 && currentFilter === 'done') {
+            title = 'Пока ничего не выполнено';
+            text = 'Когда вы отметите привычку, она появится здесь.';
+          }
+
+          empty.innerHTML =
+            '<div class="empty-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none">' +
+                '<path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>' +
+            '</div>' +
+            '<p class="empty-title">' + escapeHtml(title) + '</p>' +
+            '<p class="empty-text">' + escapeHtml(text) + '</p>';
+
+          habitList.appendChild(empty);
+          return;
+        }
+
+        habits.forEach(function (habit) {
+          const done = isDoneToday(habit);
+          const streak = getStreak(habit);
+          const li = document.createElement('li');
+          li.className = 'habit-item' + (done ? ' completed' : '');
+          li.dataset.id = habit.id;
+
+          const streakLabel = streak > 0
+            ? ('Серия: ' + pluralizeDays(streak))
+            : 'Серия пока не началась';
+
+          const streakClass = streak > 0 ? 'habit-streak active' : 'habit-streak';
+          const note = done ? 'Выполнено сегодня' : 'Запланировано на сегодня';
+
+          li.innerHTML =
+            '<div class="habit-thumb" aria-hidden="true">' + habitIcon(habit.name) + '</div>' +
+            '<button type="button" class="habit-toggle ' + (done ? 'checked' : '') + '" data-action="toggle" aria-label="' + (done ? 'Снять отметку' : 'Отметить как выполнено') + ': ' + escapeHtml(habit.name) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '</svg>' +
+            '</button>' +
+            '<div class="habit-body">' +
+              '<span class="habit-name">' + escapeHtml(habit.name) + '</span>' +
+              '<div class="habit-meta">' +
+                '<span class="habit-tag">' + (done ? 'готово' : 'привычка') + '</span>' +
+                '<span class="' + streakClass + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                    '<path d="M12 3c1.5 2.2-.2 3.8-1.2 4.9-1 1.1-1.8 2.1-1.2 3.6-1.8-.8-2.8-2.2-2.8-4 0-1.3.4-2.4 1-3.5C5.5 5.6 4 8.2 4 11.2 4 15.5 7.6 19 12 19s8-3.5 8-7.8c0-2.9-1.4-5.2-3.2-6.8.2 1.9-.7 3.2-1.8 4.3-.3-2.2-1.3-4.1-3-5.7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+                  '</svg>' +
+                  '<span>' + escapeHtml(streakLabel) + '</span>' +
+                '</span>' +
+                '<span class="habit-note">' + escapeHtml(note) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="delete-btn" data-action="delete" aria-label="Удалить привычку: ' + escapeHtml(habit.name) + '" title="Удалить">' +
+              '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<path d="M6 7h12l-1 13H7L6 7Zm3-3h6l1 3H8l1-3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
+              '</svg>' +
+            '</button>';
+
+          habitList.appendChild(li);
+        });
+      }
+
+      function render() {
+        updateProgress();
+        renderChart();
+        renderHabits();
+      }
+
+      function addHabit() {
+        const name = habitInput.value.trim();
+        if (!name) {
+          habitInput.focus();
+          return;
+        }
+
+        const habit = {
+          id: createId(),
+          name: name.slice(0, 80),
+          createdAt: todayKey(),
+          completions: {}
+        };
+
+        state.habits.unshift(habit);
+        saveState();
+        render();
+        habitInput.value = '';
+        habitInput.focus();
+        announce('Привычка добавлена: ' + habit.name);
+      }
+
+      function toggleHabit(id) {
+        const habit = state.habits.find(function (h) { return h.id === id; });
+        if (!habit) return;
+
+        const key = todayKey();
+        if (!habit.completions) habit.completions = {};
+
+        if (habit.completions[key]) {
+          delete habit.completions[key];
+          announce('Отметка снята: ' + habit.name);
+        } else {
+          habit.completions[key] = true;
+          announce('Привычка выполнена: ' + habit.name);
+        }
+
+        saveState();
+        render();
+      }
+
+      function deleteHabit(id) {
+        const habit = state.habits.find(function (h) { return h.id === id; });
+        if (!habit) return;
+
+        state.habits = state.habits.filter(function (h) { return h.id !== id; });
+        saveState();
+        render();
+        announce('Привычка удалена: ' + habit.name);
+      }
+
+      function setFilter(filter) {
+        currentFilter = filter;
+        filterButtons.forEach(function (btn) {
+          const isActive = btn.dataset.filter === filter;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+        renderHabits();
+      }
+
+      // Event listeners
+      addBtn.addEventListener('click', addHabit);
+
+      habitInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addHabit();
+        }
+      });
+
+      habitList.addEventListener('click', function (event) {
+        const actionBtn = event.target.closest('[data-action]');
+        if (!actionBtn) return;
+
+        const item = actionBtn.closest('.habit-item');
+        if (!item) return;
+
+        const id = item.dataset.id;
+        const action = actionBtn.dataset.action;
+
+        if (action === 'toggle') {
+          toggleHabit(id);
+        } else if (action === 'delete') {
+          deleteHabit(id);
+        }
+      });
+
+      filterButtons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
+        btn.addEventListener('click', function () {
+          setFilter(btn.dataset.filter || 'all');
+        });
+      });
+
+      // Keep "today" fresh if the page stays open across midnight.
+      let lastDateKey = todayKey();
+      window.setInterval(function () {
+        const nowKey = todayKey();
+        if (nowKey !== lastDateKey) {
+          lastDateKey = nowKey;
+          dateValue.textContent = formatDateLong(new Date());
+          render();
+        }
+      }, 60000);
+
+      // Initial render
+      dateValue.textContent = formatDateLong(new Date());
+      ringFg.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      ringFg.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      render();
+    })();
+  </script>
+</body>
+</html>
