@@ -1253,7 +1253,7 @@
           <span>Начните с первого шага</span>
         </div>
         <h1>Трекер <span class="marker">привычек</span></h1>
-        <p class="subtitle">Отмечайте маленькие победы каждый день. Прогресс накапливается быстро, когда он на виду.</p>
+        <p class="subtitle">Отмечайте привычки каждый день и видите прогресс</p>
       </div>
 
       <div class="date-pill">
@@ -1279,7 +1279,7 @@
         </div>
         <div class="overview-meta">
           <p class="progress-text" id="progressText"><strong>0%</strong> дня выполнено</p>
-          <p class="motivation" id="motivationText">Добавьте первую привычку, чтобы начать.</p>
+          <p class="motivation" id="motivationText">Добавьте первую привычку — и начнём отмечать дни.</p>
         </div>
       </div>
 
@@ -1325,7 +1325,7 @@
           spellcheck="false"
         >
         <button class="add-btn" id="addBtn" type="button">
-          <span>Добавить</span>
+          <span>Добавить привычку</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -1541,7 +1541,7 @@
       }
 
       function getMotivation(done, total) {
-        if (total === 0) return 'Добавьте первую привычку, чтобы начать.';
+        if (total === 0) return 'Добавьте первую привычку — и начнём отмечать дни.';
         if (done === 0) return 'Хорошее время сделать первый шаг.';
         if (done < total) {
           const remaining = total - done;
@@ -1683,7 +1683,7 @@
           empty.className = 'empty-state';
 
           let title = 'Пока нет привычек';
-          let text = 'Добавьте привычку, которую хотите отслеживать каждый день.';
+          let text = 'Добавьте первую привычку — и начнём отмечать дни.';
           if (state.habits.length > 0 && currentFilter === 'active') {
             title = 'Все привычки выполнены';
             text = 'На сегодня всё готово. Можно отдохнуть или добавить новую цель.';
@@ -1721,7 +1721,7 @@
 
           li.innerHTML =
             '<div class="habit-thumb" aria-hidden="true">' + habitIcon(habit.name) + '</div>' +
-            '<button type="button" class="habit-toggle ' + (done ? 'checked' : '') + '" data-action="toggle" aria-label="' + (done ? 'Снять отметку' : 'Отметить как выполнено') + ': ' + escapeHtml(habit.name) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
+            '<button type="button" class="habit-toggle ' + (done ? 'checked' : '') + '" data-action="toggle" aria-label="' + (done ? 'Снять отметку' : 'Отметить') + ': ' + escapeHtml(habit.name) + '" aria-pressed="' + (done ? 'true' : 'false') + '">' +
               '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
                 '<path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
               '</svg>' +
